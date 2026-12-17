@@ -5,7 +5,7 @@ Android client with the Gmail experience (threads, labels, snooze, undo send, fa
 keyboard shortcuts, real-time updates) that runs on your server against any IMAP/SMTP mailbox.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v0.12.0-informational.svg)](https://github.com/marshmail/marshmail/releases)
+[![Release](https://img.shields.io/badge/release-v0.13.0-informational.svg)](https://github.com/marshmail/marshmail/releases)
 [![CI](https://github.com/marshmail/marshmail/actions/workflows/ci.yml/badge.svg)](https://github.com/marshmail/marshmail/actions/workflows/ci.yml)
 
 This repository (`marshmail`) is the entry point of the project: the Docker Compose stacks for
@@ -123,7 +123,7 @@ The fine print:
 | [`marshmail-web`](https://github.com/marshmail/marshmail-web) | AGPL-3.0 | React/TypeScript single-page app and PWA, consumer of the OpenAPI contract | `ghcr.io/marshmail/marshmail-web` |
 | [`marshmail-mobile`](https://github.com/marshmail/marshmail-mobile) | AGPL-3.0 | React Native/Expo app (Android; iOS later), thin client of the same API with bearer sign-in | `expo export` bundle in CI; APK via `expo prebuild` + Gradle (distribution not set up yet) |
 
-Current versions: `marshmail` 0.12.0, `marshmail-server` 0.12.0, `marshmail-web` 0.10.0, `marshmail-mobile` 0.1.0
+Current versions: `marshmail` 0.13.0, `marshmail-server` 0.13.0, `marshmail-web` 0.11.0, `marshmail-mobile` 0.1.0
 (unreleased). Which versions work together: [compatibility matrix](docs/compat-matrix.md).
 
 ## Requirements
@@ -186,7 +186,7 @@ variants keeps the data: `down` with the old files, `up -d` with the new ones.
 ### Install (variant `caddy`)
 
 ```sh
-git clone --branch v0.12.0 https://github.com/marshmail/marshmail.git && cd marshmail
+git clone --branch v0.13.0 https://github.com/marshmail/marshmail.git && cd marshmail
 cp .env.example .env
 openssl rand -base64 32     # -> MARSHMAIL_SECRET_KEY
 openssl rand -hex 24        # -> MARSHMAIL_POSTGRES_PASSWORD
@@ -373,8 +373,8 @@ The complete list of `marshmail-server` variables, with defaults and validation 
 | `MARSHMAIL_PUBLIC_URL` | `caddy`: `https://$MARSHMAIL_DOMAIN`; `http`, `nginx`: – (required) | Public URL. Must match the address in the browser (Origin check, `Secure` cookie, OAuth2 redirect). With `caddy`, change it only for another port or path. |
 | `MARSHMAIL_SECRET_KEY` | – (required) | 32 random bytes, base64 (`openssl rand -base64 32`). Encrypts mailbox passwords, OAuth2 tokens and TOTP secrets. Keep a copy separate from backups. Empty stops start-up. |
 | `MARSHMAIL_POSTGRES_PASSWORD` | – (required) | Postgres password inside the Compose network, without characters that need URL encoding (`openssl rand -hex 24`). Empty stops start-up. |
-| `MARSHMAIL_SERVER_TAG` | `0.12.0` | Image tag of `ghcr.io/marshmail/marshmail-server`. |
-| `MARSHMAIL_WEB_TAG` | `0.10.0` | Image tag of `ghcr.io/marshmail/marshmail-web`. |
+| `MARSHMAIL_SERVER_TAG` | `0.13.0` | Image tag of `ghcr.io/marshmail/marshmail-server`. |
+| `MARSHMAIL_WEB_TAG` | `0.11.0` | Image tag of `ghcr.io/marshmail/marshmail-web`. |
 | `MARSHMAIL_SERVER_IMAGE` / `MARSHMAIL_WEB_IMAGE` | `ghcr.io/marshmail/marshmail-server` / `ghcr.io/marshmail/marshmail-web` | Image repositories, e.g. your own registry. |
 | `MARSHMAIL_HTTP_PORT` / `MARSHMAIL_HTTPS_PORT` | `caddy`: `80` / `443`; `http`: `8080` / – | Host ports of Caddy (HTTPS also on UDP for HTTP/3). `127.0.0.1:8080` publishes on loopback only. |
 | `MARSHMAIL_NETWORK_SUBNET` | `172.29.250.0/24` | Fixed subnet of the Compose network (Caddy connects from it); change it on collision. |
@@ -539,7 +539,7 @@ not an ordinary upgrade – [docs/migrating-from-silopost.md](docs/migrating-fro
    Caddy was part of `docker-compose.yml` (the `Caddyfile` in the repository root): use the
    `caddy` variant (`COMPOSE_FILE=docker-compose.yml:deploy/caddy/docker-compose.yml`); its
    volumes keep their names, so the certificates stay.
-5. `GET /api/v1/meta` reports `minWebVersion` (`0.3.0` for server 0.12.0); open tabs of an older
+5. `GET /api/v1/meta` reports `minWebVersion` (`0.3.0` for server 0.13.0); open tabs of an older
    marshmail-web ask the user to reload. Upgrade server and web together.
 6. There is no automatic downgrade between releases: go back to the previous tags and run
    `scripts/restore.sh full` with the backup from step 2.
