@@ -33,7 +33,7 @@ services:
     volumes: [blobs:/data/blobs]
 
   marshmail-server:
-    image: ${MARSHMAIL_SERVER_IMAGE:-ghcr.io/marshmail/marshmail-server}:${MARSHMAIL_SERVER_TAG:-0.12.0}
+    image: ${MARSHMAIL_SERVER_IMAGE:-ghcr.io/marshmail/marshmail-server}:${MARSHMAIL_SERVER_TAG:-0.13.0}
     restart: unless-stopped
     # All MARSHMAIL_* from .env (MARSHMAIL_SECRET_KEY, MARSHMAIL_AUTH_MODE, MARSHMAIL_DEFAULT_*, MARSHMAIL_OAUTH_*, ...).
     env_file:
@@ -63,7 +63,7 @@ services:
   # Static SPA build served by nginx inside the image (port 80). It does not proxy /api:
   # the proxy of the variant routes /api to marshmail-server.
   marshmail-web:
-    image: ${MARSHMAIL_WEB_IMAGE:-ghcr.io/marshmail/marshmail-web}:${MARSHMAIL_WEB_TAG:-0.10.0}
+    image: ${MARSHMAIL_WEB_IMAGE:-ghcr.io/marshmail/marshmail-web}:${MARSHMAIL_WEB_TAG:-0.11.0}
     restart: unless-stopped
 
 networks:
