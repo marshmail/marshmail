@@ -33,6 +33,12 @@ Update 2026-11-26 (notification content): notifications now show the sender, the
 - **What changes for privacy.** Nothing more leaves the instance: Expo and Google see the token, opaque ids (now also message ids) and the time. Sender, subject and snippet travel only between the user's server and the phone, and are shown in the notification, so on the lock screen as far as the Android settings allow (the threat model records it).
 - **iOS (later).** A background (`_contentAvailable`) push on iOS is throttled by the system and not delivered after the user force-quits the app, so the same approach would not be reliable there: iOS will need a Notification Service Extension that fetches the content for a `mutableContent` push (native code and an App Group for the token), or the titled push.
 
+Update 2026-12-17 (clearing notifications): a data-only app shows its notifications itself, so the system never removes them when the user reads the mail elsewhere, and the launcher badge (on Android the count of shown notifications) stays stale. The server therefore tells the devices:
+
+- **Endpoint.** `POST /devices/seen` (no body, `204` always, also with push off) is called by any signed-in client (web with the cookie session, the app with its bearer session) when the user looks at their mail (on opening it, also from a notification, and on every return to it). The server resets `push_devices.notified` (migration 000056: set when a new-mail push to the device was accepted) and, for the user's **other** `data_only` devices that had it set, queues the job `push.clear`. The caller's own device clears its notifications locally; devices without `data_only` are not touched (the system shows their notifications).
+- **Payload.** `push.clear` sends only `to`, `priority: "high"` and `data: {v: 1, type: "clear"}`: any title, channel or tag would turn it into a notification message that the system shows instead of waking the app. The version stays 1: older apps ignore a `type` other than `mail`. Tickets and receipts are handled as for new mail (`DeviceNotRegistered` deletes the device). Nothing but the token and the fixed payload leaves the instance.
+- **Race.** A `push.notify` that was already queued sets `notified` again after a clear, so mail that arrives right after the user looked is still notified.
+
 ## Consequences
 
 - An administrator does nothing; the only requirement is outbound HTTPS to `exp.host`. A phone user installs only the app. iOS needs only the APNs key uploaded by the publisher to Expo.
